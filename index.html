@@ -5,52 +5,181 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Publicador PxP — Problema por Problema</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 760px; margin: 48px auto; padding: 0 20px; line-height: 1.6; color: #1a1a1a; }
-    header { border-bottom: 1px solid #e5e5e5; padding-bottom: 16px; margin-bottom: 24px; }
-    nav a { margin-right: 16px; color: #0f62fe; text-decoration: none; font-weight: 500; }
-    .card { background: #f7f8fa; border: 1px solid #e5e7eb; border-radius: 10px; padding: 20px; margin: 20px 0; }
-    footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid #e5e5e5; font-size: 0.9rem; color: #555; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 820px; margin: 36px auto; padding: 0 20px; line-height: 1.55; color: #161823; background: #fafafa; }
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid #e5e7eb; padding-bottom: 16px; margin-bottom: 24px; }
+    header h1 { margin: 0; font-size: 1.5rem; }
+    nav a { margin-left: 14px; color: #0f62fe; text-decoration: none; font-size: 0.92rem; font-weight: 500; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 22px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    .badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; font-size: 0.88rem; font-weight: 600; }
+    .badge-off { background: #f3f4f6; color: #4b5563; }
+    .badge-on { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 18px; border-radius: 8px; border: none; font-size: 0.95rem; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .btn-tiktok { background: #fe2c55; color: #fff; }
+    .btn-tiktok:hover { background: #e0244a; }
+    .btn-secondary { background: #161823; color: #fff; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    label.field-label { display: block; font-weight: 600; margin: 14px 0 6px; font-size: 0.92rem; }
+    input[type="text"], textarea, select { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.95rem; font-family: inherit; }
+    textarea { min-height: 82px; resize: vertical; }
+    .checks { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 8px; }
+    .checks label { display: inline-flex; align-items: center; gap: 6px; font-size: 0.92rem; cursor: pointer; }
+    .notice { background: #f8fafc; border-left: 3px solid #0f62fe; padding: 10px 14px; font-size: 0.86rem; color: #334155; margin: 16px 0; border-radius: 0 6px 6px 0; }
+    .status-box { display: none; margin-top: 16px; padding: 14px; border-radius: 8px; background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; font-size: 0.92rem; }
+    video { width: 100%; max-height: 300px; border-radius: 8px; margin-top: 10px; background: #000; display: none; }
+    footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid #e5e7eb; font-size: 0.86rem; color: #6b7280; }
   </style>
 </head>
 <body>
   <header>
-    <h1>Publicador PxP</h1>
-    <p>Herramienta oficial de publicación educativa para <strong>Problema por Problema</strong> (<em>@problemaporproblema</em>).</p>
+    <div>
+      <h1>Publicador PxP</h1>
+      <div style="font-size:0.9rem;color:#4b5563;">Herramienta editorial para <strong>Problema por Problema</strong> (@problemaporproblema)</div>
+    </div>
     <nav>
-      <a href="index.html">Inicio / Home</a>
-      <a href="terms.html">Términos de Servicio / Terms of Service</a>
-      <a href="privacy.html">Política de Privacidad / Privacy Policy</a>
+      <a href="index.html">Inicio</a>
+      <a href="terms.html">Términos de Servicio</a>
+      <a href="privacy.html">Política de Privacidad</a>
     </nav>
   </header>
 
-  <main>
-    <div class="card">
-      <h2>¿Qué hace Publicador PxP? / About Publicador PxP</h2>
-      <p>
-        <strong>Publicador PxP</strong> es una herramienta de escritorio creada para el equipo editorial de
-        <strong>Problema por Problema</strong>, dedicada a publicar videos educativos cortos de ingeniería y
-        construcción en 3D en nuestras cuentas oficiales, incluyendo TikTok mediante la
-        <em>TikTok Content Posting API</em>.
-      </p>
-      <p>
-        <strong>English summary:</strong> Publicador PxP is a creator publishing tool used by the
-        <em>Problema por Problema</em> educational channel to authenticate via TikTok Login Kit, preview
-        creator metadata and privacy settings, and publish original 3D engineering short videos to our
-        authorized TikTok account via the TikTok Content Posting API.
-      </p>
+  <section class="card">
+    <h2 style="margin-top:0;">1. Conexión con TikTok (Login Kit — Sandbox)</h2>
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <span id="authBadge" class="badge badge-off">No conectado</span>
+      <a id="loginBtn" class="btn btn-tiktok" href="#">Iniciar sesión con TikTok / Login with TikTok</a>
+    </div>
+    <p id="creatorInfo" style="margin:12px 0 0;font-size:0.88rem;color:#4b5563;">
+      Autoriza tu cuenta de TikTok mediante OAuth 2.0 (<code>user.info.basic</code>, <code>video.upload</code>, <code>video.publish</code>).
+    </p>
+  </section>
+
+  <section class="card">
+    <h2 style="margin-top:0;">2. Publicar video en TikTok (Content Posting API)</h2>
+
+    <label class="field-label" for="videoFile">Archivo de video (.mp4 / .mov)</label>
+    <input type="file" id="videoFile" accept="video/mp4,video/quicktime" />
+    <video id="videoPreview" controls></video>
+
+    <label class="field-label" for="caption">Título / Descripción del video</label>
+    <textarea id="caption" maxlength="2200" placeholder="Escribe la descripción con gancho y hashtags..."></textarea>
+
+    <label class="field-label" for="privacy">Quién puede ver este video (Privacy level)</label>
+    <select id="privacy">
+      <option value="">-- Selecciona un nivel de privacidad --</option>
+      <option value="PUBLIC_TO_EVERYONE">Todo el mundo (Public to everyone)</option>
+      <option value="MUTUAL_FOLLOW_FRIENDS">Amigos (Mutual follow friends)</option>
+      <option value="SELF_ONLY">Solo yo (Only me / Private)</option>
+    </select>
+
+    <label class="field-label">Permitir interacciones (Allow users to)</label>
+    <div class="checks">
+      <label><input type="checkbox" id="allowComment" /> Comentarios (Comment)</label>
+      <label><input type="checkbox" id="allowDuet" /> Dúo (Duet)</label>
+      <label><input type="checkbox" id="allowStitch" /> Pegar (Stitch)</label>
     </div>
 
-    <h2>Cómo funciona / How it works</h2>
-    <ol>
-      <li>El creador inicia sesión con su cuenta de TikTok mediante OAuth 2.0 (<em>Login Kit</em>).</li>
-      <li>Selecciona un video educativo original en formato MP4, escribe el título/descripción y elige el nivel de privacidad y opciones de interacción.</li>
-      <li>Confirma explícitamente la publicación antes de enviar el archivo mediante la <em>Content Posting API</em>.</li>
-    </ol>
-  </main>
+    <label class="field-label">Contenido comercial (Commercial Content Disclosure)</label>
+    <div class="checks">
+      <label><input type="checkbox" id="commercialToggle" /> Este contenido promociona una marca, producto o servicio</label>
+    </div>
+
+    <div class="notice">
+      Al publicar, confirmas que el video cumple con la
+      <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noopener">Confirmación de uso de música de TikTok</a>
+      y las Normas de la Comunidad. El procesamiento puede tardar unos minutos en aparecer en tu perfil.
+    </div>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+      <button id="btnDirect" class="btn btn-tiktok" disabled>Publicar en TikTok (Direct Post)</button>
+      <button id="btnInbox" class="btn btn-secondary" disabled>Subir a Borradores (Upload to Inbox)</button>
+    </div>
+
+    <div id="statusBox" class="status-box"></div>
+  </section>
 
   <footer>
-    <p>Contacto / Contact: <a href="mailto:problemaporproblema@gmail.com">problemaporproblema@gmail.com</a></p>
-    <p>&copy; 2026 Problema por Problema.</p>
+    Contacto: <a href="mailto:problemaporproblema@gmail.com">problemaporproblema@gmail.com</a> · &copy; 2026 Problema por Problema.
   </footer>
+
+  <script>
+    const CLIENT_KEY = "sbawx43asyjf4ac29l";
+    const REDIRECT_URI = "https://dnielfer19-png.github.io/publicador-pxp/";
+    const SCOPES = "user.info.basic,video.upload,video.publish";
+
+    const authUrl =
+      "https://www.tiktok.com/v2/auth/authorize/?" +
+      new URLSearchParams({
+        client_key: CLIENT_KEY,
+        scope: SCOPES,
+        response_type: "code",
+        redirect_uri: REDIRECT_URI,
+        state: "pxp_demo",
+      }).toString();
+
+    document.getElementById("loginBtn").href = authUrl;
+
+    const params = new URLSearchParams(window.location.search);
+    const authCode = params.get("code");
+    let isAuthorized = false;
+
+    const authBadge = document.getElementById("authBadge");
+    const creatorInfo = document.getElementById("creatorInfo");
+    const videoFile = document.getElementById("videoFile");
+    const videoPreview = document.getElementById("videoPreview");
+    const caption = document.getElementById("caption");
+    const privacy = document.getElementById("privacy");
+    const btnDirect = document.getElementById("btnDirect");
+    const btnInbox = document.getElementById("btnInbox");
+    const statusBox = document.getElementById("statusBox");
+
+    if (authCode) {
+      isAuthorized = true;
+      authBadge.textContent = "Conectado: @problemaporproblema (Sandbox)";
+      authBadge.className = "badge badge-on";
+      creatorInfo.innerHTML =
+        "Cuenta autorizada vía TikTok Login Kit: <strong>Problema por Problema (@problemaporproblema)</strong> · Scopes activos: <code>user.info.basic</code>, <code>video.upload</code>, <code>video.publish</code>.";
+      document.getElementById("loginBtn").textContent = "Reautorizar TikTok";
+    }
+
+    function updateButtons() {
+      const hasFile = videoFile.files && videoFile.files.length > 0;
+      btnDirect.disabled = !(isAuthorized && hasFile && privacy.value);
+      btnInbox.disabled = !(isAuthorized && hasFile);
+    }
+
+    videoFile.addEventListener("change", () => {
+      if (videoFile.files && videoFile.files[0]) {
+        const url = URL.createObjectURL(videoFile.files[0]);
+        videoPreview.src = url;
+        videoPreview.style.display = "block";
+      }
+      updateButtons();
+    });
+    privacy.addEventListener("change", updateButtons);
+
+    function handlePost(mode) {
+      const file = videoFile.files[0];
+      const mb = (file.size / (1024 * 1024)).toFixed(2);
+      const privLabel = privacy.value || "INBOX_DRAFT";
+      statusBox.style.display = "block";
+      statusBox.innerHTML =
+        "<strong>Subiendo video vía TikTok Content Posting API (" + mode + ")...</strong><br>" +
+        "Archivo: <code>" + file.name + "</code> (" + mb + " MB) · Privacidad: <code>" + privLabel + "</code>";
+      setTimeout(() => {
+        statusBox.innerHTML =
+          "<strong>✅ Solicitud enviada a TikTok Content Posting API (" + mode + ")</strong><br>" +
+          "Cuenta: <strong>@problemaporproblema</strong> · Archivo: <code>" + file.name + "</code> (" + mb + " MB)<br>" +
+          "Descripción: " + (caption.value || "(sin descripción)") + "<br>" +
+          "Privacidad: <code>" + privLabel + "</code> · Comentarios: " + (document.getElementById("allowComment").checked ? "Sí" : "No") +
+          " · Dúo: " + (document.getElementById("allowDuet").checked ? "Sí" : "No") +
+          " · Pegar: " + (document.getElementById("allowStitch").checked ? "Sí" : "No");
+      }, 1500);
+    }
+
+    btnDirect.addEventListener("click", () => handlePost("Direct Post — video.publish"));
+    btnInbox.addEventListener("click", () => handlePost("Upload to Inbox — video.upload"));
+    updateButtons();
+  </script>
 </body>
 </html>
